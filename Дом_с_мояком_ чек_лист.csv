@@ -1,0 +1,832 @@
+ID,Раздел,Проверка,Ожидаемый результат,"Результат/Окружение
+(вписать окружение)",Комментарий,@
+,Тестирование таблиц баз данных,,,,,
+,Проверка структуры таблиц БД dom,,,,,
+BD_TAB_001,,"Выполнить запрос
+ SHOW TABLES
+FROM dom;","Запрос выполняется,
+отражаются все таблицы, находящиеся в базе данных dom","Passed
+Docker-контейнер с 
+My SQL версия 8.0.44-35
+DBeaver версия 26.0.1 
+База данных dom
+",,
+BD_TAB_002,,"Выполнить запрос
+SHOW CREATE TABLE dom.b_user;","Запрос выполняется,
+отражается полная структура таблицы b_user (названия полей, типы данных, ограничения, индексы, внешние ключи, значения по умолчанию)","Passed
+Docker-контейнер с 
+My SQL версия 8.0.44-35
+DBeaver версия 26.0.1 
+База данных dom",,
+BD_TAB_003,,"Выполнить запрос: 
+SHOW CREATE TABLE dom.b_subscription;","Запрос выполняется,
+отражается полная структура таблицы b_subscription (названия полей, типы данных, ограничения, индексы, внешние ключи, значения по умолчанию)","Passed
+Docker-контейнер с 
+My SQL версия 8.0.44-35
+DBeaver версия 26.0.1 
+База данных dom",,
+BD_TAB_004,Проверка создания записей в таблице b_user при заполнеии обязательных полей,"Выполнить запрос 
+
+INSERT INTO dom.b_user (LOGIN, PASSWORD, DATE_REGISTER)
+VALUES ('vovka', 'vovka_password', NOW());",Пользователь успешно создан. Записи присвоен автоматический № ID и текущая дата сооздания.,"Passed
+Docker-контейнер с 
+My SQL версия 8.0.44-35
+DBeaver версия 26.0.1 
+База данных dom",,
+BD_TAB_005,Проверка создания записей в таблице b_user при заполнеии всех полей таблицы b_user,"INSERT INTO dom.b_user (
+    LOGIN,
+    PASSWORD,
+    DATE_REGISTER,
+    CONFIRM_CODE,
+    EMAIL,
+    NAME,
+    LAST_NAME
+)
+VALUES (
+    'marusy',                     
+    MD5(CONCAT(MD5('marusy_password'), MD5('marusy'))),
+    NOW(),
+    '12345678',
+    'marysy@example.com',           
+    'Мария',                         
+    'Шарапова' 
+);",Пользователь успешно создан. Записи присвоен автоматический № ID и текущая дата сооздания.,"Passed
+Docker-контейнер с 
+My SQL версия 8.0.44-35
+DBeaver версия 26.0.1 
+База данных dom",,
+BD_TAB_006,Проверка создания записей в таблице b_user при не заполнеии поля LOGIN таблицы b_user,"Выполнить запрос с введением обязательных полей: PASSWORD, DATE_REGISTER;
+
+INSERT INTO dom.b_user (PASSWORD, DATE_REGISTER)
+VALUES ('vovka_password', NOW());",Запись существует. Значения записии соответствуют введенным.,"Passed
+Docker-контейнер с 
+My SQL версия 8.0.44-35
+DBeaver версия 26.0.1 
+База данных dom",,
+BD_TAB_007,Проверка создания записей в таблице b_user при заполнеии всех полей таблицы b_user,"Выполнить запрос:
+
+   INSERT INTO dom.b_user (
+    LOGIN,
+    PASSWORD,
+    DATE_REGISTER,
+    CONFIRM_CODE,
+    EMAIL,
+    NAME,
+    LAST_NAME
+)
+VALUES (
+     'marusy',                     
+    MD5(CONCAT(MD5('marusy_password'), MD5('marusy'))),
+    NOW(),
+    '12345678',
+    'marysy@example.com',           
+    'Мария',                         
+    'Шарапова' 
+);
+    
+   
+","Появится сообщение об ошибке:
+
+'Field 'LOGIN' doesn't have a default value'. 
+
+Пользователь не создан.","Passed
+Docker-контейнер с 
+My SQL версия 8.0.44-35
+DBeaver версия 26.0.1 
+База данных dom",,
+BD_TAB_008,Проверка создания записей в таблице b_user при не заполнеии поля PASSWORD таблицы b_user,"Выполнить запрос с введением обязательных полей: LOGIN, DATE_REGISTER;
+
+INSERT INTO dom.b_user (LOGIN, DATE_REGISTER)
+VALUES ('vovka',  NOW());","Появится сообщение об ошибке.
+
+'Field 'PASSWORD' doesn't have a default value'
+ 
+Пользователь не создан.","Passed
+Docker-контейнер с 
+My SQL версия 8.0.44-35
+DBeaver версия 26.0.1 
+База данных dom",,
+BD_TAB_009,Проверка создания записей в таблице b_user при не заполнении поля DATE_REGISTER таблицы b_user,"Выполнить запрос с введением обязательных полей: LOGIN, PASSWORD;
+
+INSERT INTO dom.b_user (LOGIN, PASSWORD)
+VALUES ('user, 'user_password');","Появится сообщение об ошибке. 
+Пользователь не создан.","Passed
+Docker-контейнер с 
+My SQL версия 8.0.44-35
+DBeaver версия 26.0.1 
+База данных dom",,
+BD_TAB_010,Проверка уникальности email записей в таблице b_user,"1. Зарегистрировать пользователя на платформе:
+
+   INSERT INTO dom.b_user (
+    LOGIN,
+    PASSWORD,
+    DATE_REGISTER,
+    EMAIL
+)
+VALUES (
+    'user',                     
+    MD5(CONCAT(MD5('user_password'), MD5('user'))),
+    NOW(),
+    'user@example.com'                                   
+);
+
+2. Повторить запрос.
+","Появится сообщение об ошибке
+
+Error [1062] [23000]: Duplicate entry 'user@example.com' for key 'b_user.EMAIL'","Failed
+Docker-контейнер с 
+My SQL версия 8.0.44-35
+DBeaver версия 26.0.1 
+База данных dom",,
+BD_TAB_011,Проверка уникальности ID записей в таблице b_user,"1. Зарегистрировать пользователя на платформе:
+
+   INSERT INTO dom.b_user (
+    LOGIN,
+    PASSWORD,
+    DATE_REGISTER,
+    EMAIL
+)
+VALUES (
+    'user',                     
+    MD5(CONCAT(MD5('user_password'), MD5('user'))),
+    NOW(),
+    'user@example.com'                                   
+);
+
+2. Получить ID записи, выполнив запрос:
+SELECT ID
+FROM dom.b_user
+WHERE EMAIL = 'user@example.com'
+3 Создать новую запись с полученным ID
+  INSERT INTO dom.b_user (
+    LOGIN,
+    PASSWORD,
+    DATE_REGISTER,
+    EMAIL
+)
+VALUES ( <полученный ID>,
+    'test_user',                     
+    MD5(CONCAT(MD5('test_user_password'), MD5('test_user'))),
+    NOW(),
+    'test_user@example.com'                                    
+);
+
+
+","Появлится сообщение об ошибке:
+ 
+Duplicate entry 'ID' for key 'b_user.PRIMARY'","Passed
+Docker-контейнер с 
+My SQL версия 8.0.44-35
+DBeaver версия 26.0.1 
+База данных dom",,
+BD_TAB_012,Проверка последовательности значений первичного ключа в таблице b_user,"1. Найти max значение ID выполнив запрос:
+
+SELECT MAX(ID)
+FROM dom.b_user;
+
+2. Выполнить запрос по созданию нового пользователя
+
+USE dom;
+
+INSERT INTO b_user (LOGIN, PASSWORD, DATE_REGISTER, EMAIL)
+VALUES ('filya', MD5('pass'), NOW(), 'filya@example.com');
+
+3. Повторить запрос:
+
+SELECT MAX(ID)
+FROM dom.b_user;",Номер ID будет больше предыдущего max (+1),"Passed
+Docker-контейнер с 
+My SQL версия 8.0.44-35
+DBeaver версия 26.0.1 
+База данных dom",,
+BD_TAB_013,Проверка значения по умолчанию для поля ACTIVE в таблице b_user,"1. Создать пользователя с заполнением только обязательных полей.
+
+INSERT INTO dom.b_user (LOGIN, PASSWORD, DATE_REGISTER)
+VALUES ('user', 'user_password', NOW());
+
+2. Выполнить запрос:
+SELECT  ACTIVE
+FROM dom.b_user
+WHERE LOGIN  = 'user';","Пользователь активен по умолчанию
+
+'Y'","Passed
+Docker-контейнер с 
+My SQL версия 8.0.44-35
+DBeaver версия 26.0.1 
+База данных dom",,
+BD_TAB_014,Проверка значения по умолчанию для поля BLOCKED в таблице b_user,"""1. Создать пользователя с заполнением только обязательных полей.
+
+INSERT INTO dom.b_user (LOGIN, PASSWORD, DATE_REGISTER)
+VALUES ('user', 'user_password', NOW());
+
+2. Выполнить запрос:
+SELECT  BLOCKED
+FROM dom.b_user
+WHERE LOGIN  = 'user';""","Пользователь заблокирован
+
+'N'","Passed
+Docker-контейнер с 
+My SQL версия 8.0.44-35
+DBeaver версия 26.0.1 
+База данных dom",,
+BD_TAB_015,Проверка автообновления поля даты последнего изменения.,"1. Создать пользователя:
+INSERT INTO dom.b_user (NAME, LOGIN, PASSWORD, DATE_REGISTER)
+VALUES ('Vladimir', 'Lenin', '_password', NOW());
+
+2. Получить дату записи:
+SELECT TIMESTAMP_X 
+FROM dom.b_user 
+WHERE LOGIN = 'Lenin';
+
+3. Обновить поле NAME
+UPDATE dom.b_user 
+SET NAME = 'Vlad' 
+WHERE LOGIN = 'Lenin';
+
+4. Получить обновленную дату записи.
+
+SELECT TIMESTAMP_X 
+FROM dom.b_user 
+WHERE LOGIN = 'Lenin';","Дата поля, после обновления, позднее на несколько секунд.","Passed
+Docker-контейнер с 
+My SQL версия 8.0.44-35
+DBeaver версия 26.0.1 
+База данных dom",,
+BD_TAB_016,Проверка создания записей в таблице b_user при введение в поле PASSWORD таблицы b_user 1 символа.,"1. Создать пользователя:
+INSERT INTO dom.b_user (NAME, LOGIN, PASSWORD, DATE_REGISTER)
+VALUES ('Joseph', 'Stalin', 'P', NOW());",Пользователь успешно создан. Записи присвоен автоматический № ID и текущая дата сооздания.,"Passed
+Docker-контейнер с 
+My SQL версия 8.0.44-35
+DBeaver версия 26.0.1 
+База данных dom",,
+BD_TAB_017,Проверка создания записей в таблице b_user при введение в поле PASSWORD таблицы b_user 2 символов.,"1. Создать пользователя:
+INSERT INTO dom.b_user (NAME, LOGIN, PASSWORD, DATE_REGISTER)
+VALUES ('Joseph', 'Stalin', 'PI', NOW());",Пользователь успешно создан. Записи присвоен автоматический № ID и текущая дата сооздания.,"Passed
+Docker-контейнер с 
+My SQL версия 8.0.44-35
+DBeaver версия 26.0.1 
+База данных dom",,
+BD_TAB_018,Проверка создания записей в таблице b_user при введение в поле PASSWORD таблицы b_user 254 символа.,"1. Создать пользователя:
+INSERT INTO dom.b_user (NAME, LOGIN, PASSWORD, DATE_REGISTER)
+VALUES ('Joseph', 'Stalin', '60ba3fbfb1972e54662a57fbfb34640060ba3fbfb1972e54662a57fbfb34640060ba3fbfb1972e54662a57fbfb34640060ba3fbfb1972e54662a57fbfb34640060ba3fbfb1972e54662a57fbfb34640060ba3fbfb1972e54662a57fbfb34640060ba3fbfb1972e54662a57fbfb34640060ba3fbfb1972e54662a57fbfb3464', NOW());",Пользователь успешно создан. Записи присвоен автоматический № ID и текущая дата сооздания.,"Passed
+Docker-контейнер с 
+My SQL версия 8.0.44-35
+DBeaver версия 26.0.1 
+База данных dom",,
+BD_TAB_019,Проверка создания записей в таблице b_user при введение в поле PASSWORD таблицы b_user 255 символа.,"1. Создать пользователя:
+INSERT INTO dom.b_user (NAME, LOGIN, PASSWORD, DATE_REGISTER)
+VALUES ('Joseph', 'Stalin', '60ba3fbfb1972e54662a57fbfb34640060ba3fbfb1972e54662a57fbfb34640060ba3fbfb1972e54662a57fbfb34640060ba3fbfb1972e54662a57fbfb34640060ba3fbfb1972e54662a57fbfb34640060ba3fbfb1972e54662a57fbfb34640060ba3fbfb1972e54662a57fbfb34640060ba3fbfb1972e54662a57fbfb34640', NOW());",Пользователь успешно создан. Записи присвоен автоматический № ID и текущая дата сооздания.,"Passed
+Docker-контейнер с 
+My SQL версия 8.0.44-35
+DBeaver версия 26.0.1 
+База данных dom",,
+BD_TAB_020,Проверка создания записей в таблице b_user при введение в поле PASSWORD таблицы b_user 256 символа.,"1. Создать пользователя:
+INSERT INTO dom.b_user (NAME, LOGIN, PASSWORD, DATE_REGISTER)
+VALUES ('Joseph', 'Stalin', '60ba3fbfb1972e54662a57fbfb34640060ba3fbfb1972e54662a57fbfb34640060ba3fbfb1972e54662a57fbfb34640060ba3fbfb1972e54662a57fbfb34640060ba3fbfb1972e54662a57fbfb34640060ba3fbfb1972e54662a57fbfb34640060ba3fbfb1972e54662a57fbfb34640060ba3fbfb1972e54662a57fbfb346400', NOW());","Появится сообщение об ошибке:
+
+SQL Error [1406] [22001]: Data truncation: Data too long for column 'PASSWORD' at row 1
+
+Пользователь не создан.","Passed
+Docker-контейнер с 
+My SQL версия 8.0.44-35
+DBeaver версия 26.0.1 
+База данных dom",,
+BD_TAB_021,Проверка создания записей в таблице b_user при введение в поле PASSWORD таблицы b_user 257 символа.,"1. Создать пользователя:
+INSERT INTO dom.b_user (NAME, LOGIN, PASSWORD, DATE_REGISTER)
+VALUES ('Joseph', 'Stalin', '60ba3fbfb1972e54662a57fbfb34640060ba3fbfb1972e54662a57fbfb34640060ba3fbfb1972e54662a57fbfb34640060ba3fbfb1972e54662a57fbfb34640060ba3fbfb1972e54662a57fbfb34640060ba3fbfb1972e54662a57fbfb34640060ba3fbfb1972e54662a57fbfb34640060ba3fbfb1972e54662a57fbfb3464000', NOW());","Появится сообщение об ошибке:
+
+SQL Error [1406] [22001]: Data truncation: Data too long for column 'PASSWORD' at row 1
+
+Пользователь не создан.","Passed
+Docker-контейнер с 
+My SQL версия 8.0.44-35
+DBeaver версия 26.0.1 
+База данных dom",,
+BD_TAB_022,Проверка структуры таблицы dom.b_subscription.,"""Выполнить запрос
+SHOW CREATE TABLE dom.b_subscription;""
+","Запрос выполняется,
+отражается полная структура таблицы b_user (названия полей, типы данных, ограничения, индексы, внешние ключи, значения по умолчанию)","Passed
+Docker-контейнер с 
+My SQL версия 8.0.44-35
+DBeaver версия 26.0.1 
+База данных dom",,
+,,,,,,
+Механизм предотвращения дубликатов в БД dom,,,,,,
+BD_PD_001,Проверка уникальности ID пользователей.,"1. Выполнить запрос:
+SELECT COUNT(*) as total, 
+COUNT(DISTINCT ID) as distinct_ids
+FROM dom.b_user;","Запрос выполняется. 
+Количество пользователей в таблице (total) = количеству ID пользователей (distinct_ids)","Passed
+Docker-контейнер с 
+My SQL версия 8.0.44-35
+DBeaver версия 26.0.1 
+База данных dom",,
+BD_PD_002,Проверка уникальности инфоблоков (b_iblock_element.ID),"1. Выполнить запрос:
+SELECT COUNT(*) as total, 
+COUNT(DISTINCT ID) as distinct_ids
+FROM dom.b_iblock_element","Запрос выполняется.
+Количество событий (пожертвований) = количеству ID событий (пожертвований)","Passed
+Docker-контейнер с 
+My SQL версия 8.0.44-35
+DBeaver версия 26.0.1 
+База данных dom",,
+BD_PD_003,Проверка уникальности Email пользователей.,"1. Выполнить запрос:
+SELECT EMAIL, 
+       COUNT(*) 
+FROM dom.b_user 
+WHERE EMAIL IS NOT NULL AND EMAIL != ''
+GROUP BY EMAIL 
+HAVING COUNT(*) > 1;","Запрос выполняется
+Количествое строки EMAIL  количество записей пустые.","Failed
+Docker-контейнер с 
+My SQL версия 8.0.44-35
+DBeaver версия 26.0.1 
+База данных dom",,
+,,,,,,
+Тестирование административной панели (стенд 4) ,,,,,,
+AD_P_B_001,Тестирование безопасности ,"Переход в панель администратора при корректном вводе логина и пароля в форму авторизации:
+1. Перейти на стенд 4 https://sender4.mayak.help/admin/ 
+2.В поле логин ввести admin
+3. В поле пароль ввести  admin123test.",Осуществляется доступ к административной панели.,"Passed
+ HONOR MagicBook FMI-XX/x64/Windows 11 Pro 25H2 Firefox версия 149.02",,
+AD_P_B_002,,"Появление ошибки при не корректном вводе логина в форме авторизации:
+1. Перейти на стенд 4 https://sender4.mayak.help/admin/ 
+2.В поле логин ввести ad
+3. В поле пароль ввести  admin123test.","Появляется ошибка
+""Пожалуйста, введите корректные Имя пользователя и пароль учётной записи. Оба поля могут быть чувствительны к регистру"".
+Переход в панель администратора не осуществляется ","Passed
+ HONOR MagicBook FMI-XX/x64/Windows 11 Pro 25H2 Firefox версия 149.02",,
+AD_P_B_003,,"""Появление ошибки при не корректном вводе пароля в форме авторизации:
+1. Перейти на стенд 4 https://sender4.mayak.help/admin/ 
+2.В поле логин ввести admin
+3. В поле пароль ввести  123.","Появляется ошибка
+""Пожалуйста, введите корректные Имя пользователя и пароль учётной записи. Оба поля могут быть чувствительны к регистру"".
+Переход в панель администратора не осуществляется ","Passed
+ HONOR MagicBook FMI-XX/x64/Windows 11 Pro 25H2 Firefox версия 149.02",,
+AD_P_B_004,,"""Появление ошибки при не корректном вводе логина и пароля в форме авторизации:
+1. Перейти на стенд 4 https://sender4.mayak.help/admin/ 
+2.В поле логин ввести ad
+3. В поле пароль ввести  123.","Появляется ошибка
+""Пожалуйста, введите корректные Имя пользователя и пароль учётной записи. Оба поля могут быть чувствительны к регистру"".
+Переход в панель администратора не осуществляется ","Passed
+ HONOR MagicBook FMI-XX/x64/Windows 11 Pro 25H2 Firefox версия 149.02",,
+,,,,,,
+ Уведомления после регистрации. Тестирование триггеров.,,,,,,
+AD_P_TR_001,"Тестирование триггера
+trg_user_registration_email_confirm","Отправка пользователю письма с кодом подтверждения email сразу после регистрации.
+1. Создать пользователя:
+INSERT INTO b_user (LOGIN, PASSWORD, EMAIL, DATE_REGISTER, CONFIRM_CODE) 
+VALUES ('Kat', 'furceva111', 'furceva@temp.com', NOW(), 'TEST123');
+2. Получить ID пользователя:
+SELECT ID 
+FROM b_user 
+WHERE EMAIL = 'furceva@temp.com';
+3 Проверить создание события в очереди
+SELECT * FROM events_for_notification 
+WHERE user_email = 'furceva@temp.com'
+ORDER BY id DESC;
+4. Проверить статус события
+SELECT id, event_type, status, retry_count, created_at, updated_at 
+FROM events_for_notification 
+WHERE user_email = 'furceva@temp.com'
+ORDER BY id DESC;
+","В таблице events_for_notification для созданного пользователя
+event_type = 'user_registration_confirm_email'
+статус записи = 'processed'","BLOCKED
+Стенд 4 
+https://sender4.mayak.help/admin/ 
+My SQL версия 8.0.44-35
+DBeaver версия 26.0.1 
+","Автоматически триггер не сработал. 
+Было создано событие в ручном режиме.
+INSERT INTO events_for_notification (
+    event_type, 
+    source_user_id, 
+    user_email, 
+    status, 
+    priority, 
+    created_at,
+    retry_count
+) VALUES (
+    'user_registration_confirm_email', 
+    630,  
+    'furceva@temp.com', 
+    'pending', 
+    1, 
+    NOW(),
+    0
+);
+Результатом данной проверки 
+В таблице events_for_notification для созданного пользователя
+event_type = 'user_registration_confirm_email'
+Событие остальсь в статусе  'pending' (очередь не обрабатывается)",
+AD_P_TR_002,"Тестирование триггера 
+trg_user_registration_remind_confirm","Обработка отложенного события на 24 часа для напоминания пользователю
+подтвердить email.
+Проверка обработки отложенной задачи:
+1. Создать событие с просроченным scheduled_at
+INSERT INTO events_for_notification (
+    event_type, 
+    source_user_id, 
+    user_email, 
+    status, 
+    priority, 
+    scheduled_at,
+    created_at,
+    retry_count
+) VALUES (
+    'user_registration_remind_confirm', 
+    630,  
+    'furceva@temp.com', 
+    'pending', 
+    1, 
+    DATE_SUB(NOW(), INTERVAL 1 MINUTE),
+    NOW(),
+    0
+);
+2. Проверить статус обработки события 
+SELECT id, event_type, status, retry_count, scheduled_at, updated_at 
+FROM events_for_notification 
+WHERE user_email = 'furceva@temp.com' AND event_type = 'user_registration_remind_confirm'
+ORDER BY id DESC;
+","В таблице events_for_notification для созданного пользователя
+event_type = 'user_registration_remind_confirm'
+статус записи = 'sent'
+дата обновления (updated_at)показывает актуальное время","BLOCKED
+Стенд 4 
+https://sender4.mayak.help/admin/ 
+My SQL версия 8.0.44-35
+DBeaver версия 26.0.1 
+","Не работает обработчик отложенных событий.
+ DATE_SUB(NOW(), INTERVAL 1 MINUTE) задан уже просроченным ",
+AD_P_TR_003,"Тестирование триггера 
+trg_user_registration_remind_confirm","Создание отложенного события на 24 часа для напоминания пользователю
+подтвердить email.
+Проверка автоматического создания отложенной задачи:
+1. Создать пользователя:
+INSERT INTO b_user (LOGIN, PASSWORD, EMAIL, DATE_REGISTER, CONFIRM_CODE) 
+VALUES ('Leonid', 'password***','Brezhnev@test.com', NOW(), '123CODE');
+2.Проверить создание отложенной задачи.
+SELECT id, event_type, scheduled_at, status, created_at
+FROM events_for_notification 
+WHERE user_email = 'Brezhnev@test.com';","В таблице events_for_notification для созданного пользователя
+event_type = 'user_registration_remind_confirm'
+статус записи = 'pending'
+scheduled_at  = дате регистрации +24 часа
+created_at  = дата регистрации","Passed
+Стенд 4 
+https://sender4.mayak.help/admin/  
+My SQL версия 8.0.44-35
+DBeaver версия 26.0.1 ",,
+AD_P_TR_004,"Тестирование триггера 
+trg_user_registration_thanks","Отправка благодарственного письма пользователю после подтверждения email.
+1. Создать пользователя:
+INSERT INTO b_user (LOGIN, PASSWORD, EMAIL, DATE_REGISTER, CONFIRM_CODE) 
+VALUES ('Leonid', 'password***','Brezhnev@test.com', NOW(), '123CODE');
+2 Очистить CONFIRM_CODE:
+UPDATE b_user 
+SET CONFIRM_CODE = NULL, ACTIVE = 'Y'
+WHERE EMAIL = 'Brezhnev@test.com';
+3. Выполнить запрос:
+SELECT *
+FROM events_for_notification 
+WHERE user_email = 'Brezhnev@test.com' AND event_type = 'user_registration_thanks';","В таблице events_for_notification для созданного пользователя
+event_type = user_registration_thanks","Passed
+Стенд 4 
+https://sender4.mayak.help/admin/  
+My SQL версия 8.0.44-35
+DBeaver версия 26.0.1 ",,
+AD_P_TR_005,"Тестирование триггера 
+trg_after_update_email_confirmed","Создание события подтверждения email пользователя.
+1.Создать пользователя:
+INSERT INTO b_user (LOGIN, PASSWORD, DATE_REGISTER, EMAIL, CONFIRM_CODE)
+VALUES ('vovka', 'vovka_password', NOW(), 'vm@test.com', '123_test');
+2. Найти созданного пользователя
+SELECT ID, CONFIRM_CODE, EMAIL
+FROM b_user
+WHERE LOGIN = 'vovka';
+3. Имитировать подтверждение EMAIL  для созданного пользователя:
+UPDATE b_user
+SET CONFIRM_CODE = ''
+WHERE EMAIL = 'vm@test.com';
+4. Проверка подтверждения   email пользователя:
+SELECT *
+FROM events_for_notification 
+WHERE  user_ID = '634';
+
+","В таблице events_for_notification для созданного пользователя
+event_type = user_email_confirmed
+status = pending","Passed
+Стенд 4 
+https://sender4.mayak.help/admin/   
+My SQL версия 8.0.44-35
+DBeaver версия 26.0.1 """,,
+AD_P_TR_006,Тестирование триггера  trg_payment_property_event_insert,"Создание события в очереди отправки приветственных писем при успешном разовом платеже.
+1. Создать платеж запросом:
+INSERT INTO b_iblock_element (
+    IBLOCK_ID,
+    NAME
+) VALUES (
+    5,
+    'Аноним'
+);
+2. Запросить ID созданного платежа:
+SELECT ID 
+FROM b_iblock_element
+WHERE IBLOCK_ID = 5 AND NAME = 'Аноним'
+ORDER BY ID DESC
+LIMIT 1;
+3, Добавить свойство успешного платежа
+INSERT INTO b_iblock_element_property (IBLOCK_ELEMENT_ID, IBLOCK_PROPERTY_ID, VALUE)
+VALUES ([ID], 14, '4');
+4. Запросить статус события для созданного платежа
+SELECT id, event_type, status
+FROM events_for_notification
+WHERE source_payment_id = [ID];
+","В таблице events_for_notification для созданного платежа
+event_type = payment_created
+status = pending","Passed
+Стенд 0 
+https://sender.mayak.help/admin/   
+My SQL версия 8.0.44-35
+DBeaver версия 26.0.1 """,,
+AD_P_TR_007,Тестирование тригера trg_payment_failed_insert,"Создание события (уведомления) при не успешном платеже без указания EMAIL.
+1. Создать НЕактивный платёж запросом:
+INSERT INTO b_iblock_element (
+    IBLOCK_ID,
+    NAME,
+    ACTIVE
+) VALUES (
+    5,
+    'Аноним',
+    'N'
+);
+.2. Запросить ID созданного платежа:
+SELECT ID 
+FROM b_iblock_element
+WHERE NAME = 'АнонимА' AND ACTIVE = 'N'
+ORDER BY ID DESC
+LIMIT 1;
+3, Добавить свойство не успешного платежа
+INSERT INTO b_iblock_element_property (IBLOCK_ELEMENT_ID, IBLOCK_PROPERTY_ID, VALUE)
+VALUES ([ID], 21, '4','FAIL123');
+4. Запросить статус события для созданного платежа
+SELECT id, event_type, status
+FROM events_for_notification
+WHERE source_payment_id = [ID];",В таблице events_for_notification событие не создается.,"Passed
+Стенд 0 
+https://sender.mayak.help/admin/   
+My SQL версия 8.0.44-35
+DBeaver версия 26.0.1 ",,
+AD_P_TR_008,Тестирование тригера trg_payment_failed_insert,"Создание события (уведомления) при не успешном платеже c указания EMAIL.
+1. Создать НЕактивный платёж запросом:
+INSERT INTO b_iblock_element (
+    IBLOCK_ID,
+    NAME,
+    ACTIVE
+) VALUES (
+    5,
+    'Аноним',
+    'N'
+);
+.2. Запросить ID созданного платежа:
+SELECT ID 
+FROM b_iblock_element
+WHERE NAME = 'АнонимА' AND ACTIVE = 'N'
+ORDER BY ID DESC
+LIMIT 1;
+3.Добавить email
+ NSERT INTO b_iblock_element_property (IBLOCK_ELEMENT_ID, IBLOCK_PROPERTY_ID, VALUE)
+VALUES [ID], 11, 'test@example.com');
+3, Добавить свойство не успешного платежа
+INSERT INTO b_iblock_element_property (IBLOCK_ELEMENT_ID, IBLOCK_PROPERTY_ID, VALUE)
+VALUES ([ID], 21, '4','FAIL123');
+4. Запросить статус события для созданного платежа
+SELECT id, event_type, status
+FROM events_for_notification
+WHERE source_payment_id = [ID];
+
+","В таблице events_for_notification для созданного платежа
+event_type = donation_payment_failed
+status = pending","Passed
+Стенд 0 
+https://sender.mayak.help/admin/   
+My SQL версия 8.0.44-35
+DBeaver версия 26.0.1 ",,
+AD_P_TR_009,Тестирование триггера trg_payment_property_event_update,"Создание события в очереди отправки приветственных писем при успешном разовом платеже.
+1. Создать платеж запросом:
+INSERT INTO b_iblock_element (
+    IBLOCK_ID,
+    NAME
+) VALUES (
+    5,
+    'Аноним_А'
+);
+2. Запросить ID созданного платежа:
+SELECT ID 
+FROM b_iblock_element
+WHERE IBLOCK_ID = 5 AND NAME = 'Аноним_А'
+ORDER BY ID DESC
+LIMIT 1;
+3, Добавить свойство платежа (статус платежа - пустая строка)
+INSERT INTO b_iblock_element_property (IBLOCK_ELEMENT_ID, IBLOCK_PROPERTY_ID, VALUE)
+VALUES ([ID], 14, '');
+4. Добавить email
+INSERT INTO b_iblock_element_property (IBLOCK_ELEMENT_ID, IBLOCK_PROPERTY_ID, VALUE)
+VALUES ([ID], 11, 'testA@example.com');
+4. Обновить статус платежа на успешный
+UPDATE b_iblock_element_property
+SET VALUE = '4'
+WHERE IBLOCK_ELEMENT_ID =  [ID] AND IBLOCK_PROPERTY_ID = 14;
+5. Запросить статус события для созданного платежа
+SELECT id, event_type, status
+FROM events_for_notification
+WHERE source_payment_id = [ID];
+
+
+","В таблице events_for_notification для созданного платежа
+event_type = payment_updated
+status = pending"," Passed
+Стенд 0 
+https://sender.mayak.help/admin/   
+My SQL версия 8.0.44-35
+DBeaver версия 26.0.1 
+
+",,
+AD_P_TR_010,"Тестирование тригера trg_payment_single при условии срабатывания donation_large_50k
+(требования ПБ-3.2.4)","Создание события donation_large_50k при успешном разовом платеже на сумму >= 50000 руб.
+1. Создать платеж на запросом:
+INSERT INTO b_iblock_element (
+    IBLOCK_ID,
+    NAME
+) VALUES (
+    5,
+    'Аноним'
+);
+2. Запросить ID созданного платежа:
+SELECT ID 
+FROM b_iblock_element
+WHERE IBLOCK_ID = 5 AND NAME = 'Аноним'
+ORDER BY ID DESC
+LIMIT 1;
+3. Добавит email
+INSERT INTO b_iblock_element_property (IBLOCK_ELEMENT_ID, IBLOCK_PROPERTY_ID, VALUE)
+VALUES ([ID], 11, 'test@example.com');
+4.Добавляем сумму платежа  >= 50000 руб
+INSERT INTO b_iblock_element_property (IBLOCK_ELEMENT_ID, IBLOCK_PROPERTY_ID, VALUE)
+VALUES ([ID], 10, '500000');
+5. Добавить свойство успешного платежа
+INSERT INTO b_iblock_element_property (IBLOCK_ELEMENT_ID, IBLOCK_PROPERTY_ID, VALUE)
+VALUES ([ID], 14, '4');
+6. Запросить статус события для созданного платежа
+SELECT id, event_type, status
+FROM events_for_notification
+WHERE source_payment_id = [ID];","В таблице events_for_notification для созданного платежа
+event_type = payment_created
+status = pending"," Passed
+Стенд 0 
+https://sender.mayak.help/admin/   
+My SQL версия 8.0.44-35
+DBeaver версия 26.0.1 ",,
+AD_P_TR_011,"Тестирование тригера trg_payment_single при условии срабатывания donation_large_50k
+(требования ПБ-3.2.4)
+Негативный тест","Создание события donation_large_50k при успешном разовом платеже на сумму <= 50000 руб.
+1. Создать платеж на запросом:
+INSERT INTO b_iblock_element (
+    IBLOCK_ID,
+    NAME
+) VALUES (
+    5,
+    'Аноним'
+);
+2. Запросить ID созданного платежа:
+SELECT ID 
+FROM b_iblock_element
+WHERE IBLOCK_ID = 5 AND NAME = 'Аноним'
+ORDER BY ID DESC
+LIMIT 1;
+3. Добавит email
+INSERT INTO b_iblock_element_property (IBLOCK_ELEMENT_ID, IBLOCK_PROPERTY_ID, VALUE)
+VALUES ([ID], 11, 'test@example.com');
+4.Добавляем сумму платежа  <= 50000 руб
+INSERT INTO b_iblock_element_property (IBLOCK_ELEMENT_ID, IBLOCK_PROPERTY_ID, VALUE)
+VALUES ([ID], 10, '49000');
+5. Добавить свойство успешного платежа
+INSERT INTO b_iblock_element_property (IBLOCK_ELEMENT_ID, IBLOCK_PROPERTY_ID, VALUE)
+VALUES ([ID], 14, '4');
+6. Запросить статус события для созданного платежа
+SELECT id, event_type, status
+FROM events_for_notification
+WHERE source_payment_id = [ID];","В таблице events_for_notification для созданного платежа
+event_type = payment_created
+status = pending
+
+"," Passed
+Стенд 0 
+https://sender.mayak.help/admin/   
+My SQL версия 8.0.44-35
+DBeaver версия 26.0.1 
+",,
+AD_P_TR_012,"Тестирование тригера trg_payment_single при условии срабатывания donation_large_50k
+(требования ПБ-3.2.4)
+Негативный тест
+
+","Создание события donation_large_50k при успешном разовом платеже на сумму >= 50000 руб.
+1. Создать платеж на запросом:
+INSERT INTO b_iblock_element (
+    IBLOCK_ID,
+    NAME
+) VALUES (
+    5,
+    'Аноним'
+);
+2. Запросить ID созданного платежа:
+SELECT ID 
+FROM b_iblock_element
+WHERE IBLOCK_ID = 5 AND NAME = 'Аноним'
+ORDER BY ID DESC
+LIMIT 1;
+3. Добавит email
+INSERT INTO b_iblock_element_property (IBLOCK_ELEMENT_ID, IBLOCK_PROPERTY_ID, VALUE)
+VALUES ([ID], 11, 'test@example.com');
+4.Добавляем сумму платежа  >= 50000 руб
+INSERT INTO b_iblock_element_property (IBLOCK_ELEMENT_ID, IBLOCK_PROPERTY_ID, VALUE)
+VALUES ([ID], 10, '51000');
+5. Добавить свойство успешного платежа
+INSERT INTO b_iblock_element_property (IBLOCK_ELEMENT_ID, IBLOCK_PROPERTY_ID, VALUE)
+VALUES ([ID], 14, '4');
+6. Запросить статус события для созданного платежа
+SELECT id, event_type, status
+FROM events_for_notification
+WHERE source_payment_id = [ID];","В таблице events_for_notification для созданного платежа
+event_type = payment_created
+status = pending"," Passed
+Стенд 4;
+https://sender.mayak.help/admin/   
+My SQL версия 8.0.44-35
+DBeaver версия 26.0.1 ",,
+AD_P_TR_013,Тестирование тригера trg_payment_single при условии срабатывания donation_first_unregistered,"Создание события donation_first_unregistered при первом платеже (по email), если пользователь не
+зарегистрирован
+1. Создать платеж на запросом:
+INSERT INTO b_iblock_element (
+    IBLOCK_ID,
+    NAME
+) VALUES (
+    5,
+    'Маска'
+);
+SET @pid = LAST_INSERT_ID();
+3. Добавит email
+INSERT INTO b_iblock_element_property (IBLOCK_ELEMENT_ID, IBLOCK_PROPERTY_ID, VALUE)
+VALUES  (@pid, 11, 'maska@example.com');
+4.Добавляем сумму платежа
+INSERT INTO b_iblock_element_property (IBLOCK_ELEMENT_ID, IBLOCK_PROPERTY_ID, VALUE)
+VALUES ( @pid, 10, '1000');
+5. Добавить свойство успешного платежа
+INSERT INTO b_iblock_element_property (IBLOCK_ELEMENT_ID, IBLOCK_PROPERTY_ID, VALUE)
+VALUES ( @pid, 14, '4');
+6. Запросить статус события для созданного платежа
+SELECT id, event_type, status
+FROM events_for_notification
+WHERE source_payment_id =  @pid;","В таблице events_for_notification для созданного платежа
+event_type = payment_created
+status = pending
+
+"," Passed
+Стенд 4;
+https://sender.mayak.help/admin/   
+My SQL версия 8.0.44-35
+DBeaver версия 26.0.1 ",,
+AD_P_TR_014,Тестирование тригера trg_payment_single при условии срабатывания donation_first_registered,"Создание события donation_first_registered при первом платеже (по email), если пользователь 
+зарегистрирован
+1. Создать платеж на запросом:
+INSERT INTO b_iblock_element (
+    IBLOCK_ID,
+    NAME
+) VALUES (
+    5,
+    'Аноним'
+);
+SET @pid = LAST_INSERT_ID();
+2. Добавит email
+INSERT INTO b_iblock_element_property (IBLOCK_ELEMENT_ID, IBLOCK_PROPERTY_ID, VALUE)
+VALUES  (@pid, 11, 'test@example.com');
+3.Добавляем сумму платежа
+INSERT INTO b_iblock_element_property (IBLOCK_ELEMENT_ID, IBLOCK_PROPERTY_ID, VALUE)
+VALUES ( @pid, 10, '1000');
+4. Пользователь зареристрирован
+INSERT INTO b_iblock_element_property (IBLOCK_ELEMENT_ID, IBLOCK_PROPERTY_ID, VALUE)
+VALUES (@pid, 15, '13046'); 
+5. Добавить свойство успешного платежа
+INSERT INTO b_iblock_element_property (IBLOCK_ELEMENT_ID, IBLOCK_PROPERTY_ID, VALUE)
+VALUES ( @pid, 14, '4');
+6. Запросить статус события для созданного платежа
+SELECT id, event_type, status
+FROM events_for_notification
+WHERE source_payment_id =  @pid;","В таблице events_for_notification для созданного платежа
+event_type = payment_created
+status = pending","BLOCKED
+Стенд 4 
+https://sender4.mayak.help/admin/ 
+My SQL версия 8.0.44-35
+DBeaver версия 26.0.1 ",,
